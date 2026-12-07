@@ -1,0 +1,13 @@
+{
+  "id": "com.telacast.tv",
+  "version": "1.0.0",
+  "vendor": "TelaCast",
+  "type": "web",
+  "main": "index.html",
+  "title": "TelaCast TV",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#0B0E14",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}

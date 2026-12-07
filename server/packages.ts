@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import JSZip from 'jszip';
 
 const SAFE_HOST_REGEX = /^[a-zA-Z0-9.-]+(:\d{1,5})?$/;
@@ -574,5 +576,45 @@ export async function buildTitanOsProgramZip(origin: string): Promise<Buffer> {
   const zip = new JSZip();
   const root = zip.folder('TelaCast-Philips-TitanOS')!;
   addTitanOsFiles(root, origin);
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
+
+function addDirectoryToZip(zip: JSZip, baseDir: string, currentDir: string, zipPrefix: string): void {
+  if (!fs.existsSync(currentDir)) return;
+  const entries = fs.readdirSync(currentDir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.name === 'node_modules' || entry.name === 'dist-electron' || entry.name === 'build') {
+      if (!(currentDir.endsWith('pc-electron') && entry.name === 'build')) {
+        continue;
+      }
+    }
+    const fullPath = path.resolve(currentDir, entry.name);
+    if (!fullPath.startsWith(baseDir + path.sep)) continue;
+    const rel = path.posix.join(zipPrefix, entry.name);
+    if (entry.isDirectory()) {
+      addDirectoryToZip(zip, baseDir, fullPath, rel);
+    } else if (entry.isFile()) {
+      zip.file(rel, fs.readFileSync(fullPath));
+    }
+  }
+}
+
+export async function buildGitHubActionsKitZip(): Promise<Buffer> {
+  const zip = new JSZip();
+  const projectRoot = path.resolve(process.cwd());
+
+  const workflowPath = path.resolve(projectRoot, '.github/workflows/build-apps.yml');
+  if (fs.existsSync(workflowPath)) {
+    zip.file('.github/workflows/build-apps.yml', fs.readFileSync(workflowPath));
+  }
+
+  const scriptPath = path.resolve(projectRoot, 'scripts/configure-apps.mjs');
+  if (fs.existsSync(scriptPath)) {
+    zip.file('scripts/configure-apps.mjs', fs.readFileSync(scriptPath));
+  }
+
+  const appsDir = path.resolve(projectRoot, 'apps');
+  addDirectoryToZip(zip, projectRoot, appsDir, 'apps');
+
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
 }

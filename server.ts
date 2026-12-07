@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { WebSocket, WebSocketServer } from 'ws';
 import {
+  buildGitHubActionsKitZip,
   buildPcProgramZip,
   buildTitanOsProgramZip,
   buildTvProgramZip,
@@ -253,6 +254,21 @@ async function startServer() {
       res.send(buffer);
     } catch {
       res.status(500).json({ error: 'Não foi possível gerar o pacote para Philips Titan OS.' });
+    }
+  });
+
+  app.get('/api/downloads/github-actions-kit', async (_req, res) => {
+    try {
+      const buffer = await buildGitHubActionsKitZip();
+      res.setHeader('Content-Type', 'application/zip');
+      res.setHeader(
+        'Content-Disposition',
+        'attachment; filename="TelaCast-GitHub-Actions.zip"'
+      );
+      res.setHeader('Cache-Control', 'no-store');
+      res.send(buffer);
+    } catch {
+      res.status(500).json({ error: 'Não foi possível gerar o kit do GitHub Actions.' });
     }
   });
 

@@ -1,0 +1,234 @@
+name: Build TelaCast PC & Smart TV Apps
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: 'URL publica do servidor TelaCast (ex: https://seu-app.run.app)'
+        required: false
+        default: 'https://ais-pre-aqghsmwkm5sch6udguw3ws-514714113058.us-west2.run.app'
+      create_release:
+        description: 'Publicar automaticamente uma Release no GitHub com todos os instaladores'
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  DEFAULT_SERVER_URL: 'https://ais-pre-aqghsmwkm5sch6udguw3ws-514714113058.us-west2.run.app'
+
+jobs:
+  web-check:
+    name: Web App (TypeScript & Vite Build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run lint
+      - run: npm run build
+
+  pc-windows:
+    name: PC Windows (.exe Instalador & Portatil)
+    runs-on: windows-latest
+    env:
+      INPUT_SERVER_URL: ${{ github.event.inputs.server_url }}
+      VAR_SERVER_URL: ${{ vars.TELACAST_SERVER_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Configurar URL validada do servidor
+        run: node scripts/configure-apps.mjs
+
+      - name: Instalar dependencias Electron
+        working-directory: apps/pc-electron
+        run: npm install
+
+      - name: Compilar instalador Windows (.exe)
+        working-directory: apps/pc-electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run build:win
+
+      - name: Enviar artefato Windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: TelaCast-PC-Windows
+          path: apps/pc-electron/dist-electron/*.exe
+          if-no-files-found: error
+
+  pc-linux:
+    name: PC Linux (.AppImage)
+    runs-on: ubuntu-latest
+    env:
+      INPUT_SERVER_URL: ${{ github.event.inputs.server_url }}
+      VAR_SERVER_URL: ${{ vars.TELACAST_SERVER_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Configurar URL validada do servidor
+        run: node scripts/configure-apps.mjs
+
+      - name: Instalar dependencias Electron
+        working-directory: apps/pc-electron
+        run: npm install
+
+      - name: Compilar AppImage Linux
+        working-directory: apps/pc-electron
+        run: npm run build:linux
+
+      - name: Enviar artefato Linux
+        uses: actions/upload-artifact@v4
+        with:
+          name: TelaCast-PC-Linux
+          path: apps/pc-electron/dist-electron/*.AppImage
+          if-no-files-found: error
+
+  pc-macos:
+    name: PC macOS (.dmg)
+    runs-on: macos-latest
+    env:
+      INPUT_SERVER_URL: ${{ github.event.inputs.server_url }}
+      VAR_SERVER_URL: ${{ vars.TELACAST_SERVER_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Configurar URL validada do servidor
+        run: node scripts/configure-apps.mjs
+
+      - name: Instalar dependencias Electron
+        working-directory: apps/pc-electron
+        run: npm install
+
+      - name: Compilar DMG macOS
+        working-directory: apps/pc-electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run build:mac
+
+      - name: Enviar artefato macOS
+        uses: actions/upload-artifact@v4
+        with:
+          name: TelaCast-PC-macOS
+          path: apps/pc-electron/dist-electron/*.dmg
+          if-no-files-found: error
+
+  tv-android:
+    name: Smart TV Android / Google TV / Fire TV (.apk)
+    runs-on: ubuntu-latest
+    env:
+      INPUT_SERVER_URL: ${{ github.event.inputs.server_url }}
+      VAR_SERVER_URL: ${{ vars.TELACAST_SERVER_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configurar Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Validar URL e compilar TelaCast-TV-Android.apk
+        working-directory: apps/android-tv
+        run: |
+          BASE_URL=$(node -e '
+            const raw = (process.env.INPUT_SERVER_URL || process.env.VAR_SERVER_URL || process.env.DEFAULT_SERVER_URL || "").trim().replace(/\/+$/, "");
+            if (!/^https?:\/\/[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(raw)) {
+              throw new Error("URL invalida: " + raw);
+            }
+            process.stdout.write(raw);
+          ')
+          gradle assembleDebug -PTELACAST_TV_URL="${BASE_URL}/tv"
+          cp app/build/outputs/apk/debug/app-debug.apk TelaCast-TV-Android.apk
+
+      - name: Enviar artefato Android TV APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TelaCast-TV-Android-APK
+          path: apps/android-tv/TelaCast-TV-Android.apk
+          if-no-files-found: error
+
+  tv-smart-packages:
+    name: Smart TV LG WebOS (.ipk), Samsung Tizen (.wgt) & Philips Titan OS (.zip)
+    runs-on: ubuntu-latest
+    env:
+      INPUT_SERVER_URL: ${{ github.event.inputs.server_url }}
+      VAR_SERVER_URL: ${{ vars.TELACAST_SERVER_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Configurar URL validada nos apps Smart TV
+        run: node scripts/configure-apps.mjs
+
+      - name: Compilar LG WebOS (.ipk), Samsung Tizen (.wgt) e Philips Titan OS (.zip)
+        run: |
+          mkdir -p dist-tv
+          npx --yes --package=@webos-tools/cli ares-package apps/lg-webos -o dist-tv
+          (cd apps/samsung-tizen && zip -r ../../dist-tv/TelaCast-Samsung-Tizen.wgt .)
+          (cd apps/philips-titanos && zip -r ../../dist-tv/TelaCast-Philips-TitanOS.zip .)
+          ls -lh dist-tv
+
+      - name: Enviar artefatos Smart TV
+        uses: actions/upload-artifact@v4
+        with:
+          name: TelaCast-SmartTV-Packages
+          path: dist-tv/*
+          if-no-files-found: error
+
+  publish-release:
+    name: Publicar Release com Todos os Apps Compilados
+    needs: [web-check, pc-windows, pc-linux, pc-macos, tv-android, tv-smart-packages]
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.create_release == true)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Baixar todos os artefatos compilados
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Listar arquivos da release
+        run: ls -lh release-assets
+
+      - name: Publicar GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v1.0.{0}', github.run_number) }}
+          name: "TelaCast — Apps PC e Smart TV (${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('Build #{0}', github.run_number) }})"
+          body: |
+            Todos os programas compilados automaticamente pelo GitHub Actions:
+            - **PC Windows**: instalador `.exe` e versao portatil `.exe`
+            - **PC Linux**: `.AppImage`
+            - **PC macOS**: `.dmg`
+            - **Android TV / Google TV / Fire TV**: `TelaCast-TV-Android.apk`
+            - **LG Smart TV (WebOS)**: `.ipk`
+            - **Samsung Smart TV (Tizen)**: `.wgt`
+            - **Philips Smart TV (Titan OS)**: `TelaCast-Philips-TitanOS.zip`
+          files: release-assets/*
+          generate_release_notes: false

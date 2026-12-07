@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, Download, Laptop, Smartphone, Tv } from 'lucide-react';
+import { Check, Copy, Download, GitBranch, Laptop, Smartphone, Tv } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 type PlatformGuide = 'titanos' | 'windows' | 'electron' | 'android-tv' | 'smart-tv';
@@ -304,6 +304,90 @@ export function ProgramsDownload() {
             <span className="text-xs text-slate-500">TelaCast-TV-Programa.zip</span>
           </div>
         </article>
+      </div>
+
+      {/* GitHub Actions Automated Multi-Platform Build Pipeline */}
+      <div className="mt-10 rounded-2xl border border-slate-800 bg-[#111622] p-6 sm:p-8">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <GitBranch className="h-4 w-4 text-blue-400 shrink-0" />
+              <span>GitHub Actions</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono text-slate-300">.github/workflows/build-apps.yml</span>
+            </div>
+            <h2 className="mt-2.5 text-xl font-bold text-white">
+              Compilação automática de todos os apps no GitHub Actions
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-400">
+              Ao enviar este projeto para um repositório no GitHub (ou clicar em{' '}
+              <strong className="font-medium text-slate-200">Run workflow</strong> na aba Actions),
+              o workflow compila todos os instaladores na nuvem e publica tudo pronto na aba{' '}
+              <strong className="font-medium text-slate-200">Releases</strong> e em{' '}
+              <strong className="font-medium text-slate-200">Artifacts</strong>.
+            </p>
+          </div>
+
+          <a
+            href="/api/downloads/github-actions-kit"
+            download="TelaCast-GitHub-Actions.zip"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-[#182032] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0"
+          >
+            <Download className="h-4 w-4" />
+            Baixar workflow + pastas apps (.zip)
+          </a>
+        </div>
+
+        <div className="mt-6 overflow-x-auto border-t border-slate-800/70 pt-5">
+          <table className="w-full min-w-[560px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-800/80 text-xs text-slate-400">
+                <th className="pb-3 font-medium">Plataforma</th>
+                <th className="pb-3 font-medium">Arquivo compilado</th>
+                <th className="pb-3 font-medium">Runner GitHub</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/60 text-slate-200">
+              <tr>
+                <td className="py-3 font-medium">PC Windows</td>
+                <td className="py-3 font-mono text-xs text-slate-300">
+                  TelaCast PC Setup .exe + Portátil .exe
+                </td>
+                <td className="py-3 font-mono text-xs text-slate-400">windows-latest</td>
+              </tr>
+              <tr>
+                <td className="py-3 font-medium">PC Linux</td>
+                <td className="py-3 font-mono text-xs text-slate-300">TelaCast PC .AppImage</td>
+                <td className="py-3 font-mono text-xs text-slate-400">ubuntu-latest</td>
+              </tr>
+              <tr>
+                <td className="py-3 font-medium">PC macOS</td>
+                <td className="py-3 font-mono text-xs text-slate-300">TelaCast PC .dmg</td>
+                <td className="py-3 font-mono text-xs text-slate-400">macos-latest</td>
+              </tr>
+              <tr>
+                <td className="py-3 font-medium">Android TV / Google TV / Fire TV</td>
+                <td className="py-3 font-mono text-xs text-slate-300">TelaCast-TV-Android.apk</td>
+                <td className="py-3 font-mono text-xs text-slate-400">ubuntu-latest</td>
+              </tr>
+              <tr>
+                <td className="py-3 font-medium">LG Smart TV (WebOS)</td>
+                <td className="py-3 font-mono text-xs text-slate-300">com.telacast.tv_1.0.0_all.ipk</td>
+                <td className="py-3 font-mono text-xs text-slate-400">ubuntu-latest</td>
+              </tr>
+              <tr>
+                <td className="py-3 font-medium">Samsung Smart TV (Tizen)</td>
+                <td className="py-3 font-mono text-xs text-slate-300">TelaCast-Samsung-Tizen.wgt</td>
+                <td className="py-3 font-mono text-xs text-slate-400">ubuntu-latest</td>
+              </tr>
+              <tr>
+                <td className="py-3 font-medium">Philips Smart TV (Titan OS)</td>
+                <td className="py-3 font-mono text-xs text-slate-300">TelaCast-Philips-TitanOS.zip</td>
+                <td className="py-3 font-mono text-xs text-slate-400">ubuntu-latest</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Step-by-step installation guide tabs */}

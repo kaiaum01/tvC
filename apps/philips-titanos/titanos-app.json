@@ -1,0 +1,13 @@
+{
+  "appId": "com.telacast.titanos",
+  "name": "TelaCast TV",
+  "version": "1.0.0",
+  "platform": "Titan OS (Philips Smart TV)",
+  "type": "hosted-html5",
+  "entryUrl": "__TELACAST_TITAN_URL__",
+  "resolution": "1920x1080",
+  "backgroundColor": "#0B0E14",
+  "input": ["dpad", "pointer"],
+  "preferredVideoCodec": "H.264",
+  "fallbackTransport": "websocket-canvas"
+}
