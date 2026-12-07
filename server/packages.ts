@@ -613,6 +613,11 @@ export async function buildGitHubActionsKitZip(): Promise<Buffer> {
     zip.file('scripts/configure-apps.mjs', fs.readFileSync(scriptPath));
   }
 
+  const npmrcPath = path.resolve(projectRoot, '.npmrc');
+  if (fs.existsSync(npmrcPath)) {
+    zip.file('.npmrc', fs.readFileSync(npmrcPath));
+  }
+
   const appsDir = path.resolve(projectRoot, 'apps');
   addDirectoryToZip(zip, projectRoot, appsDir, 'apps');
 
