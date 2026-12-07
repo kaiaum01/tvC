@@ -1,0 +1,6 @@
+{
+  "name": "TelaCast",
+  "description": "Espelhe a tela e o áudio do seu PC diretamente na sua Smart TV via navegador com baixa latência usando WebRTC.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
