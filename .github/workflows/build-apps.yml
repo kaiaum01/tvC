@@ -57,14 +57,24 @@ jobs:
       - name: Compilar instalador Windows (.exe)
         working-directory: apps/pc-electron
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.WIN_CSC_LINK != '' && 'true' || 'false' }}
         run: npm run build:win
 
-      - name: Enviar artefato Windows
+      - name: Gerar pacote Windows compativel com Controle Inteligente de Aplicativos
+        shell: pwsh
+        run: |
+          node scripts/package-win-safe.mjs
+          Compress-Archive -Path "dist-win-safe\*" -DestinationPath "apps/pc-electron/dist-electron/TelaCast-PC-Windows11-Sem-Bloqueio.zip" -Force
+
+      - name: Enviar artefatos Windows
         uses: actions/upload-artifact@v4
         with:
           name: TelaCast-PC-Windows
-          path: apps/pc-electron/dist-electron/*.exe
+          path: |
+            apps/pc-electron/dist-electron/*.exe
+            apps/pc-electron/dist-electron/TelaCast-PC-Windows11-Sem-Bloqueio.zip
           if-no-files-found: error
 
   pc-linux:

@@ -232,7 +232,14 @@ export function ProgramsDownload() {
             </ul>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3 pt-2">
+          <div className="mt-6 rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-3 text-xs leading-relaxed text-slate-300">
+            <strong className="font-semibold text-amber-200">Windows 11 (Controle Inteligente de Aplicativos):</strong>{' '}
+            o Windows 11 bloqueia qualquer <span className="font-mono">.exe</span> sem certificado pago de assinatura digital. Para usar como programa nativo sem bloqueio, clique em{' '}
+            <strong className="text-white">Instalar app</strong> no Chrome/Edge (Menu ⋮ → Transmitir, salvar e compartilhar → Instalar página como app) ou use o{' '}
+            <span className="font-mono text-slate-100">Abrir-TelaCast-PC.bat</span> dentro deste pacote.
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3 pt-1">
             <a
               href="/api/downloads/pc-app"
               download="TelaCast-PC-Programa.zip"

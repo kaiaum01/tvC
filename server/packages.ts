@@ -613,6 +613,11 @@ export async function buildGitHubActionsKitZip(): Promise<Buffer> {
     zip.file('scripts/configure-apps.mjs', fs.readFileSync(scriptPath));
   }
 
+  const winSafeScriptPath = path.resolve(projectRoot, 'scripts/package-win-safe.mjs');
+  if (fs.existsSync(winSafeScriptPath)) {
+    zip.file('scripts/package-win-safe.mjs', fs.readFileSync(winSafeScriptPath));
+  }
+
   const npmrcPath = path.resolve(projectRoot, '.npmrc');
   if (fs.existsSync(npmrcPath)) {
     zip.file('.npmrc', fs.readFileSync(npmrcPath));
